@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حديقة خفايا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0e1525;
+      --surface-2: #152036;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --accent: #38bdf8;
+      --warm: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #101c34 0%, var(--bg) 62%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.1rem;
+      font-weight: 900;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .count-tag {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 16px;
+    }
+
+    main.park-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* التبويبات */
+    .selector-bar {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .creature-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      text-align: right;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+      font-family: inherit;
+    }
+
+    .creature-tab:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .creature-tab.active {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--accent);
+    }
+
+    .creature-tab .name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      line-height: 1.3;
+    }
+
+    .creature-tab .sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* المسرح */
+    .stage-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9.2;
+      min-height: 360px;
+      background: #070c17;
+      touch-action: none;
+      user-select: none;
+    }
+
+    main.park-layout .canvas-container {
+      aspect-ratio: 16 / 8;
+      min-height: 430px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-note {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      pointer-events: none;
+      max-width: calc(100% - 24px);
+    }
+
+    /* شريط التحكم */
+    .controls {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: rgba(14, 21, 37, 0.96);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .control-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: inherit;
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--border-strong); }
+
+    .btn.active {
+      background: var(--accent);
+      color: #061322;
+      border-color: var(--accent);
+    }
+
+    .btn.hunt-active {
+      background: #ea580c;
+      color: #fff;
+      border-color: #ea580c;
+    }
+
+    .btn-warm {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .btn-warm:hover {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: #f59e0b;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 190px;
+    }
+
+    .slider-wrap span {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* بطاقة المعلومات */
+    .info-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: fit-content;
+    }
+
+    .info-panel.hidden { display: none; }
+
+    .info-title h2 {
+      font-size: 1.35rem;
+      font-weight: 900;
+      line-height: 1.3;
+    }
+
+    .info-title .riddle {
+      margin-top: 4px;
+      font-size: 0.85rem;
+      color: var(--warm);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+
+    .stat-card .k { font-size: 0.72rem; color: var(--muted); }
+    .stat-card .v { font-size: 0.92rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+    .facts {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .facts li {
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: #cbd5e1;
+      padding-right: 13px;
+      position: relative;
+    }
+
+    .facts li::before {
+      content: "•";
+      position: absolute;
+      right: 0;
+      color: var(--accent);
+      font-weight: 900;
+    }
+
+    .yt-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      background: #dc2626;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 11px 16px;
+      border-radius: 11px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .yt-btn:hover { background: #b91c1c; transform: translateY(-1px); }
+
+    .error-banner {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.95);
+      padding: 24px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .error-banner.show { display: flex; }
+    .error-banner code {
+      background: #1e293b;
+      padding: 4px 10px;
+      border-radius: 6px;
+      color: var(--accent);
+      direction: ltr;
+    }
+
+    /* التوافق مع التابلت والموبايل */
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 12px 14px 24px;
+        gap: 12px;
+      }
+
+      .selector-bar {
+        display: flex;
+        overflow-x: auto;
+        gap: 8px;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+      .selector-bar::-webkit-scrollbar { display: none; }
+
+      .creature-tab {
+        flex: 0 0 auto;
+        min-width: 128px;
+        padding: 8px 13px;
+      }
+
+      .canvas-container,
+      main.park-layout .canvas-container {
+        aspect-ratio: 4 / 3;
+        min-height: 290px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      header { padding: 10px 14px; }
+      .brand p { display: none; }
+      .brand h1 { font-size: 1rem; }
+
+      .canvas-container,
+      main.park-layout .canvas-container {
+        aspect-ratio: 1 / 0.88;
+        min-height: 280px;
+      }
+
+      .stage-note {
+        font-size: 0.72rem;
+        padding: 4px 9px;
+      }
+
+      .controls { padding: 12px; gap: 10px; }
+      .control-row { align-items: stretch; }
+      .btn { font-size: 0.79rem; padding: 6px 11px; }
+      .info-panel { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">خ</div>
+    <div>
+      <h1>حديقة خفايا</h1>
+      <p>كائنات القناة</p>
+    </div>
+  </div>
+  <span class="count-tag" id="creatureCount">3 كائنات</span>
+</header>
+
+<main id="mainGrid">
+  <section class="selector-bar" id="selectorBar"></section>
+
+  <section class="stage-wrap">
+    <div class="canvas-container" id="canvasBox">
+      <canvas id="stage"></canvas>
+      <div class="stage-note" id="stageNote"></div>
+      <div class="error-banner" id="errorBanner">
+        <h3>افتح الصفحة من خلال سيرفر محلي</h3>
+        <p style="color:#94a3b8;max-width:420px;font-size:0.88rem;">
+          استخدم Live Server في VS Code أو شغّل الأمر التالي داخل مجلد المشروع:
+        </p>
+        <code>npx serve .</code>
+        <p id="errorDetails" style="color:#f87171;font-size:0.8rem;direction:ltr;"></p>
+      </div>
+    </div>
+
+    <div class="controls" id="controlsBar"></div>
+  </section>
+
+  <aside class="info-panel" id="infoPanel"></aside>
+</main>
+
+<script type="module">
+  // =========================================================================
+  // 1. بيانات الكائنات (أضف أي كائن جديد هنا بسهولة)
+  // =========================================================================
+  const CREATURES = [
+    {
+      id: 'lion',
+      name: 'الأسد الأفريقي',
+      en: 'African Lion',
+      riddle: 'وزنه 200 كيلو… بس قلبه قد قبضة إيدك',
+      youtubeUrl: 'https://youtube.com/shorts/E7JV4eeUH1Q',
+      reactLabel: 'زئير',
+      preyName: 'الغزالة',
+      theme: { skyTop: '#161b2e', skyBot: '#3d271a', ground: '#2a1f16' },
+      stats: [
+        { k: 'الوزن', v: 'حوالي 200 كجم' },
+        { k: 'نسبة القلب', v: '0.45% من الجسم' },
+        { k: 'أقصى سرعة', v: '80 كم/س' },
+        { k: 'مدى الزئير', v: 'حتى 8 كم' }
+      ],
+      facts: [
+        'يمتلك أصغر قلب نسبياً بين السنوريات الكبيرة، لذلك يعتمد على انطلاقة سريعة قصيرة بدل المطاردة الطويلة.',
+        'مخالبه تنكمش داخل أغماد خاصة أثناء المشي لتبقى حادة حتى لحظة الانقضاض.',
+        'شكل أحباله الصوتية يسمح له بإصدار زئير منخفض التردد يُسمع من مسافات بعيدة.'
+      ],
+      motions: [
+        { id: 'idle', label: 'وقوف' },
+        { id: 'walk', label: 'مشي' },
+        { id: 'gallop', label: 'مطاردة' }
+      ]
+    },
+    {
+      id: 'trex',
+      name: 'التيريكس',
+      en: 'Tyrannosaurus Rex',
+      riddle: 'عضّته 34,500 نيوتن بتسحق العظم… بس إيده صغيرة جداً',
+      youtubeUrl: 'https://youtube.com/shorts/uhmxs37JqB0',
+      reactLabel: 'عضّة',
+      preyName: 'الفريسة',
+      theme: { skyTop: '#111827', skyBot: '#2e221b', ground: '#201b16' },
+      stats: [
+        { k: 'قوة العضّة', v: '34,500 نيوتن' },
+        { k: 'الطول', v: '12.3 متر' },
+        { k: 'الوزن', v: '8 إلى 9 طن' },
+        { k: 'الارتفاع', v: 'حوالي 4 متر' }
+      ],
+      facts: [
+        'عضّته كافية لسحق العظام بفضل جمجمة سميكة وعضلات فك ضخمة.',
+        'ذيله الثقيل يوازن وزن الرأس ويتصل بعضلات فخذ قوية تمنحه دفعاً هائلاً.',
+        'رغم قصر ذراعيه، كانت عضلاتهما قادرة على حمل أوزان كبيرة مقارنة بحجمهما.'
+      ],
+      motions: [
+        { id: 'idle', label: 'وقوف' },
+        { id: 'walk', label: 'مشي' },
+        { id: 'run', label: 'مطاردة' }
+      ]
+    },
+    {
+      id: 'quetzal',
+      name: 'كويتزالكوتلس',
+      en: 'Quetzalcoatlus',
+      riddle: 'طوله قد الزرافة وجناحه أعرض من مقاتلة F-16… ووزنه 200 كيلو بس',
+      youtubeUrl: 'https://youtube.com/shorts/yBMEph4E1hM',
+      reactLabel: 'فرد الجناح',
+      preyName: 'الديناصورات الصغيرة',
+      theme: { skyTop: '#0b1b34', skyBot: '#1c3e5e', ground: '#1a2923' },
+      stats: [
+        { k: 'عرض الجناح', v: '10 إلى 11 متر' },
+        { k: 'الطول واقفاً', v: 'حوالي 5 متر' },
+        { k: 'الوزن', v: 'حوالي 200 كجم' },
+        { k: 'طريقة الإقلاع', v: 'قفزة رباعية' }
+      ],
+      facts: [
+        'أكبر كائن طائر عاش على الأرض؛ عظامه مجوفة ومليئة بالأكياس الهوائية لتقليل وزنه.',
+        'يقلع بقفزة قوية على أطرافه الأربعة ثم يفرد جناحيه ويبدأ الرفرفة والتحليق.',
+        'على الأرض كان يطارد الفرائس الصغيرة ويلتقطها بمنقاره الطويل ويبتلعها كاملة.'
+      ],
+      motions: [
+        { id: 'idle', label: 'وقوف' },
+        { id: 'walk', label: 'مطاردة' },
+        { id: 'fly', label: 'تحليق' }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 2. استيراد ملفات المحرك
+  // =========================================================================
+  const errorBanner = document.getElementById('errorBanner');
+  const errorDetails = document.getElementById('errorDetails');
+
+  if (location.protocol === 'file:') {
+    errorBanner.classList.add('show');
+    errorDetails.textContent = 'Detected file:// protocol. Use Live Server or npx serve .';
+  }
+
+  let modules = {};
+  try {
+    const [lionRig, lionLoco, trexRig, trexLoco, quetzalRig, quetzalLoco, idle] = await Promise.all([
+      import('./js/lion_rig_full.js'),
+      import('./js/foot_lock_solver.js'),
+      import('./js/trex_rig.js'),
+      import('./js/biped_foot_lock_solver.js'),
+      import('./js/quetzal_rig.js'),
+      import('./js/quetzal_locomotion.js'),
+      import('./js/living_idle.js')
+    ]);
+    modules = { lionRig, lionLoco, trexRig, trexLoco, quetzalRig, quetzalLoco, idle };
+  } catch (err) {
+    errorBanner.classList.add('show');
+    errorDetails.textContent = String(err);
+    console.error(err);
+    throw err;
+  }
+
+  // =========================================================================
+  // 3. مسارات الحركة
+  // =========================================================================
+  const TRACK_DUR = 10.0;
+  const tracks = {
+    lion: {
+      idle: modules.lionLoco.buildLocomotionTrack(TRACK_DUR, 505, () => ({ speed: 0, crouch: 0, gallop: 0 })),
+      walk: modules.lionLoco.buildLocomotionTrack(TRACK_DUR, 505, () => ({ speed: 220, crouch: 0, gallop: 0 })),
+      gallop: modules.lionLoco.buildLocomotionTrack(TRACK_DUR, 505, () => ({ speed: 620, crouch: 0.08, gallop: 1 }))
+    },
+    trex: {
+      idle: modules.trexLoco.buildBipedLocomotionTrack(TRACK_DUR, 520, () => ({ speed: 0, crouch: 0, alert: 0.2, skid: 0 })),
+      walk: modules.trexLoco.buildBipedLocomotionTrack(TRACK_DUR, 520, () => ({ speed: 210, crouch: 0.05, alert: 0, skid: 0 })),
+      run: modules.trexLoco.buildBipedLocomotionTrack(TRACK_DUR, 520, () => ({ speed: 460, crouch: 0.16, alert: 0.3, skid: 0 }))
+    },
+    quetzal: {
+      idle: modules.quetzalLoco.buildQuetzalWalkTrack(TRACK_DUR, 540, () => ({ speed: 0, airborne: 0, crouch: 0, skid: 0 })),
+      walk: modules.quetzalLoco.buildQuetzalWalkTrack(TRACK_DUR, 540, () => ({ speed: 195, airborne: 0, crouch: 0, skid: 0 }))
+    }
+  };
+
+  // =========================================================================
+  // 4. الحالة والفيزياء
+  // =========================================================================
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+  const easeInOutCubic = (t) => {
+    const x = clamp(t, 0, 1);
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  };
+
+  const state = {
+    mode: 'park',
+    parkScaleMode: 'real', // 'balanced' | 'real'
+    parkQuetzalFly: false,
+    parkHoverId: null,
+    motionId: 'gallop',
+    viewMode: 'lens', // 'lens' | 'full' | 'muscles' | 'xray' | 'custom'
+    sliderVal: 1.0,
+    pointer: { x: 0, y: 0, active: false, downX: 0, downY: 0, isDown: false, moved: false, type: 'mouse' },
+    reactTimer: 0,
+    scrollX: 0,
+    shakeTimer: 0,
+    shakeMag: 0,
+    dustPuffs: [],
+    lionHeat: 0,
+
+    qFlight: {
+      phase: 'ground',
+      t: 0,
+      flightMode: 0,
+      altitudeY: 0,
+      wingSpread: 0,
+      wingFingerExtend: 0.35,
+      bodyPitchExtra: 0,
+      airBrake: 0,
+      bipedAttempt: 0,
+      flapPhase: 0,
+      flapAmp: 0
+    },
+
+    hunt: {
+      preyList: [],
+      strike: null
+    }
+  };
+
+  function isHuntActive() {
+    if (state.mode === 'lion') return state.motionId === 'gallop';
+    if (state.mode === 'trex') return state.motionId === 'run';
+    if (state.mode === 'quetzal') return state.motionId === 'walk' && state.qFlight.phase === 'ground';
+    return false;
+  }
+
+  function spawnPreyForCurrentCreature() {
+    state.hunt.strike = null;
+    if (state.mode === 'lion') {
+      state.hunt.preyList = [
+        { id: 1, kind: 'gazelle', offsetX: 430, baseOffsetX: 430, alive: true, respawnT: 0, phase: 0 }
+      ];
+    } else if (state.mode === 'trex') {
+      state.hunt.preyList = [
+        { id: 1, kind: 'horned', offsetX: 470, baseOffsetX: 470, alive: true, respawnT: 0, phase: 0 }
+      ];
+    } else if (state.mode === 'quetzal') {
+      state.hunt.preyList = [
+        { id: 1, kind: 'miniDino', offsetX: 280, baseOffsetX: 280, alive: true, respawnT: 0, phase: 0.0, scale: 1.05, palette: ['#6b8350', '#485a35', '#c5be92'] },
+        { id: 2, kind: 'miniDino', offsetX: 395, baseOffsetX: 395, alive: true, respawnT: 0, phase: 2.0, scale: 0.92, palette: ['#85794d', '#584e30', '#d2c79d'] },
+        { id: 3, kind: 'miniDino', offsetX: 505, baseOffsetX: 505, alive: true, respawnT: 0, phase: 4.1, scale: 1.12, palette: ['#5a7554', '#394c35', '#bcc29c'] }
+      ];
+    } else {
+      state.hunt.preyList = [];
+    }
+  }
+
+  function triggerDust(worldX, worldY, count = 8) {
+    for (let i = 0; i < count; i++) {
+      state.dustPuffs.push({
+        x: worldX + (Math.random() - 0.5) * 60,
+        y: worldY - Math.random() * 14,
+        vx: (Math.random() - 0.5) * 140 - 40,
+        vy: -30 - Math.random() * 85,
+        r: 10 + Math.random() * 16,
+        life: 0.65 + Math.random() * 0.35,
+        maxLife: 1.0
+      });
+    }
+  }
+
+  function startStrike(prey) {
+    if (!prey || !prey.alive || state.hunt.strike) return;
+    if (state.mode === 'lion') {
+      state.hunt.strike = { type: 'lion', targetId: prey.id, t: 0, duration: 1.5, startOffsetX: prey.offsetX, hit: false };
+    } else if (state.mode === 'trex') {
+      state.hunt.strike = { type: 'trex', targetId: prey.id, t: 0, duration: 1.4, startOffsetX: prey.offsetX, hit: false };
+    } else if (state.mode === 'quetzal') {
+      if (state.qFlight.phase !== 'ground') return;
+      state.hunt.strike = { type: 'quetzal', targetId: prey.id, t: 0, duration: 2.55, startOffsetX: prey.offsetX, snapped: false };
+    }
+  }
+
+  function requestQuetzalMotion(targetMotion) {
+    state.motionId = targetMotion;
+    const qf = state.qFlight;
+    if (targetMotion === 'fly') {
+      if (qf.phase === 'ground' || qf.phase === 'landing') {
+        qf.phase = 'taking_off';
+        qf.t = 0;
+      }
+    } else {
+      if (qf.phase === 'flying' || qf.phase === 'taking_off') {
+        qf.phase = 'landing';
+        qf.t = 0;
+      }
+    }
+  }
+
+  // =========================================================================
+  // 5. رسم الفرائس بتفاصيل تشريحية متناسقة مع المحرك
+  // =========================================================================
+  function drawTaperedLimb(ctx, x1, y1, x2, y2, r1, r2, fill, stroke) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len;
+    const ny = dx / len;
+    ctx.beginPath();
+    ctx.moveTo(x1 + nx * r1, y1 + ny * r1);
+    ctx.lineTo(x2 + nx * r2, y2 + ny * r2);
+    ctx.arc(x2, y2, r2, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+    ctx.lineTo(x1 - nx * r1, y1 - ny * r1);
+    ctx.arc(x1, y1, r1, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+  }
+
+  function drawGazelle(ctx, x, groundY, t, running, caughtAmt = 0) {
+    ctx.save();
+    const bob = running ? Math.abs(Math.sin(t * 14)) * -20 : Math.sin(t * 3) * 3;
+    ctx.translate(x, groundY + bob);
+    if (caughtAmt > 0) {
+      ctx.translate(0, -caughtAmt * 22);
+      ctx.rotate(caughtAmt * 0.45);
+      ctx.globalAlpha = Math.max(0, 1 - Math.max(0, (caughtAmt - 0.65) / 0.35));
+    }
+
+    ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    ctx.beginPath();
+    ctx.ellipse(0, -bob, 58, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const stride = running ? t * 14 : t * 2.5;
+    const legAmp = running ? 0.68 : 0.08;
+
+    const drawLeg = (hipX, hipY, phase, fill, dark) => {
+      const a1 = Math.sin(stride + phase) * legAmp;
+      const a2 = Math.cos(stride + phase) * (running ? 0.58 : 0.05) + 0.16;
+      const kx = hipX + Math.sin(a1) * 44;
+      const ky = hipY + Math.cos(a1) * 44;
+      const fx = kx + Math.sin(a1 - a2) * 44;
+      const fy = ky + Math.cos(a1 - a2) * 44;
+      drawTaperedLimb(ctx, hipX, hipY, kx, ky, 9.5, 4.8, fill, dark);
+      drawTaperedLimb(ctx, kx, ky, fx, fy, 4.5, 2.8, fill, dark);
+      ctx.fillStyle = '#1b1410';
+      ctx.beginPath();
+      ctx.ellipse(fx + 2, fy + 2, 5.2, 3.8, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    drawLeg(-36, -86, Math.PI, '#8a623b', '#3a2614');
+    drawLeg(34, -88, 0.3, '#8a623b', '#3a2614');
+
+    // ذيل
+    ctx.strokeStyle = '#1e1612';
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-54, -98);
+    ctx.quadraticCurveTo(-70, -88 + Math.sin(t * 12) * 7, -65, -70);
+    ctx.stroke();
+
+    // الجسم
+    const bodyGrad = ctx.createLinearGradient(0, -124, 0, -76);
+    bodyGrad.addColorStop(0, '#c89258');
+    bodyGrad.addColorStop(0.60, '#b87f47');
+    bodyGrad.addColorStop(0.71, '#2b2119');
+    bodyGrad.addColorStop(0.84, '#efe4d2');
+    bodyGrad.addColorStop(1, '#e6d6bd');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, -98, 56, 25, -0.05, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#3c2918';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    drawLeg(-30, -84, 0, '#c48d53', '#3c2918');
+    drawLeg(38, -86, Math.PI + 0.3, '#c48d53', '#3c2918');
+
+    // الرقبة
+    ctx.fillStyle = '#c89258';
+    ctx.beginPath();
+    ctx.moveTo(36, -108);
+    ctx.quadraticCurveTo(56, -138, 66, -162);
+    ctx.lineTo(80, -156);
+    ctx.quadraticCurveTo(68, -124, 52, -92);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // الرأس
+    ctx.save();
+    ctx.translate(74, -162);
+    ctx.rotate(running ? 0.14 : -0.04);
+    ctx.strokeStyle = '#2c2420';
+    ctx.lineWidth = 4.2;
+    ctx.beginPath();
+    ctx.moveTo(-2, -8);
+    ctx.quadraticCurveTo(-18, -36, -26, -54);
+    ctx.moveTo(4, -9);
+    ctx.quadraticCurveTo(-10, -34, -16, -50);
+    ctx.stroke();
+
+    ctx.fillStyle = '#b47c44';
+    ctx.beginPath();
+    ctx.ellipse(-10, -6, 12, 5, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#d4a16a';
+    ctx.beginPath();
+    ctx.ellipse(10, 2, 22, 11, 0.18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#3c2918';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = '#f5ead6';
+    ctx.fillRect(6, 0, 18, 4);
+    ctx.fillStyle = '#111';
+    ctx.beginPath();
+    ctx.arc(8, -2, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawHornedDino(ctx, x, groundY, t, running, caughtAmt = 0) {
+    ctx.save();
+    const bob = running ? Math.abs(Math.sin(t * 10)) * -12 : Math.sin(t * 2.5) * 3;
+    ctx.translate(x, groundY + bob);
+    if (caughtAmt > 0) {
+      ctx.translate(-caughtAmt * 18, -caughtAmt * 16);
+      ctx.rotate(caughtAmt * 0.35);
+      ctx.globalAlpha = Math.max(0, 1 - Math.max(0, (caughtAmt - 0.65) / 0.35));
+    }
+
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
+    ctx.beginPath();
+    ctx.ellipse(0, -bob, 108, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const stride = running ? t * 10 : t * 2;
+    const amp = running ? 0.46 : 0.06;
+
+    const drawStoutLeg = (lx, ly, phase, fill) => {
+      const a = Math.sin(stride + phase) * amp;
+      const kx = lx + Math.sin(a) * 28;
+      const ky = ly + Math.cos(a) * 28;
+      const fx = kx + Math.sin(a * 0.5) * 30;
+      const fy = ky + Math.cos(a * 0.5) * 30;
+      drawTaperedLimb(ctx, lx, ly, kx, ky, 15, 11, fill, '#23241a');
+      drawTaperedLimb(ctx, kx, ky, fx, fy, 10.5, 9, fill, '#23241a');
+    };
+
+    drawStoutLeg(-52, -64, Math.PI, '#4c4f37');
+    drawStoutLeg(40, -60, 0.4, '#4c4f37');
+
+    // الذيل
+    ctx.fillStyle = '#666b48';
+    ctx.strokeStyle = '#25261b';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-64, -104);
+    ctx.quadraticCurveTo(-116, -92, -144, -62 + Math.sin(t * 7) * 6);
+    ctx.quadraticCurveTo(-104, -56, -56, -64);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // الجسم
+    const g = ctx.createLinearGradient(0, -146, 0, -54);
+    g.addColorStop(0, '#787e54');
+    g.addColorStop(0.66, '#626846');
+    g.addColorStop(1, '#989474');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(-6, -98, 76, 46, -0.06, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(40, 42, 26, 0.32)';
+    for (const [bx, by, r] of [[-40, -118, 12], [-10, -126, 15], [20, -116, 11]]) {
+      ctx.beginPath();
+      ctx.ellipse(bx, by, r, r * 0.65, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    drawStoutLeg(-44, -60, 0, '#6c724d');
+    drawStoutLeg(46, -58, Math.PI + 0.4, '#6c724d');
+
+    // الرأس والدرع والقرنين
+    ctx.save();
+    ctx.translate(74, -96);
+    ctx.rotate(running ? 0.08 : -0.03);
+
+    ctx.fillStyle = '#5c6140';
+    ctx.strokeStyle = '#25261b';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.ellipse(-18, -16, 26, 42, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#c4ba97';
+    for (let i = -3; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.arc(-36 + Math.abs(i) * 3, -24 + i * 11, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#737951';
+    ctx.beginPath();
+    ctx.moveTo(-12, -26);
+    ctx.quadraticCurveTo(34, -22, 54, 4);
+    ctx.quadraticCurveTo(44, 24, 18, 22);
+    ctx.lineTo(-14, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#e2d7b5';
+    ctx.strokeStyle = '#3a3527';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(4, -24);
+    ctx.quadraticCurveTo(36, -56, 62, -62);
+    ctx.quadraticCurveTo(38, -36, 14, -14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(10, -18);
+    ctx.quadraticCurveTo(44, -48, 72, -52);
+    ctx.quadraticCurveTo(46, -28, 18, -8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(38, -4);
+    ctx.lineTo(50, -18);
+    ctx.lineTo(48, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(12, -4, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#111';
+    ctx.beginPath();
+    ctx.arc(13, -4, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawMiniDino(ctx, x, groundY, t, phase, scale = 1, palette = ['#6b8350', '#485a35', '#c5be92'], inBeak = false) {
+    // ديناصور جري ثنائي الأرجل (أورنيثوبود / ثيروبود صغير) مرسوم بتشريح وطبقات متكاملة
+    const [baseCol, darkCol, bellyCol] = palette;
+    const outline = '#1e2519';
+    ctx.save();
+    const stride = (inBeak ? t * 24 : t * 14.5) + phase;
+    const bob = inBeak ? 0 : Math.abs(Math.sin(stride)) * -10;
+    ctx.translate(x, groundY + bob);
+    ctx.scale(scale * 1.18, scale * 1.18);
+
+    if (inBeak) {
+      ctx.rotate(Math.sin(t * 24) * 0.22 + 0.55);
+    } else {
+      ctx.fillStyle = 'rgba(0,0,0,0.34)';
+      ctx.beginPath();
+      ctx.ellipse(-4, -bob / (scale * 1.18), 34, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const drawDigitigradeLeg = (legPhase, fillCol, isFar) => {
+      const s = Math.sin(stride + legPhase);
+      const c = Math.cos(stride + legPhase);
+      const hipX = -2;
+      const hipY = -44;
+      // فخذ عضلي
+      const kneeX = hipX + Math.sin(s * 0.58 + 0.25) * 20;
+      const kneeY = hipY + Math.cos(s * 0.58 + 0.25) * 20;
+      // ساق مائلة للخلف
+      const ankleX = kneeX + Math.sin(s * 0.45 - 0.55) * 19;
+      const ankleY = kneeY + Math.cos(s * 0.45 - 0.55) * 19;
+      // مشط وقدم ثلاثية الأصابع
+      const footX = ankleX + Math.sin(s * 0.3 + 0.25) * 11;
+      const footY = Math.min(0, ankleY + Math.cos(s * 0.3 + 0.25) * 11 - Math.max(0, c) * 4);
+
+      drawTaperedLimb(ctx, hipX, hipY, kneeX, kneeY, 9.5, 5.2, fillCol, outline);
+      drawTaperedLimb(ctx, kneeX, kneeY, ankleX, ankleY, 5.0, 3.0, fillCol, outline);
+      drawTaperedLimb(ctx, ankleX, ankleY, footX, footY, 2.8, 2.2, fillCol, outline);
+
+      // أصابع القدم
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(footX - 3, footY);
+      ctx.lineTo(footX + 9, footY);
+      ctx.moveTo(footX, footY);
+      ctx.lineTo(footX + 7, footY - 2.5);
+      ctx.stroke();
+
+      if (!isFar) {
+        // لمعة عضلة الفخذ
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.beginPath();
+        ctx.ellipse((hipX + kneeX) * 0.5 + 1, (hipY + kneeY) * 0.5 - 2, 5.5, 3, 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    // 1. الرجل البعيدة + الذراع البعيدة
+    drawDigitigradeLeg(Math.PI, darkCol, true);
+
+    // 2. الذيل العضلي المستدق (Polygon كامل بدل خط)
+    const tailWave = Math.sin(stride * 0.9) * 5;
+    const tailWave2 = Math.cos(stride * 0.9) * 7;
+    ctx.beginPath();
+    ctx.moveTo(-18, -55);
+    ctx.quadraticCurveTo(-48, -57 + tailWave * 0.5, -88, -48 + tailWave2);
+    ctx.quadraticCurveTo(-50, -42 + tailWave * 0.4, -14, -37);
+    ctx.closePath();
+    const tailGrad = ctx.createLinearGradient(0, -58, 0, -36);
+    tailGrad.addColorStop(0, baseCol);
+    tailGrad.addColorStop(0.75, darkCol);
+    tailGrad.addColorStop(1, bellyCol);
+    ctx.fillStyle = tailGrad;
+    ctx.fill();
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // 3. الجذع والرقبة ككتلة عضوية متصلة
+    const torsoPitch = Math.sin(stride * 2) * 0.03;
+    ctx.save();
+    ctx.rotate(torsoPitch);
+
+    const bodyGrad = ctx.createLinearGradient(0, -64, 0, -30);
+    bodyGrad.addColorStop(0, baseCol);
+    bodyGrad.addColorStop(0.62, baseCol);
+    bodyGrad.addColorStop(0.78, bellyCol);
+    bodyGrad.addColorStop(1, bellyCol);
+
+    ctx.beginPath();
+    ctx.moveTo(-22, -48);
+    ctx.bezierCurveTo(-16, -63, 10, -62, 24, -53);
+    ctx.bezierCurveTo(32, -62, 37, -70, 44, -74);
+    ctx.lineTo(50, -67);
+    ctx.bezierCurveTo(42, -59, 36, -46, 24, -38);
+    ctx.bezierCurveTo(10, -30, -14, -32, -22, -48);
+    ctx.closePath();
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+
+    // خطوط تمويه على الظهر
+    ctx.fillStyle = 'rgba(24, 32, 20, 0.32)';
+    for (const [sx, sy, rw, rh] of [[-12, -55, 6, 3], [-1, -57, 7, 3.5], [10, -55, 6, 3], [-32, -52, 6, 2.5], [-46, -51, 5, 2]]) {
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, rw, rh, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // الذراع الأمامية الصغيرة المثنية أثناء الجري
+    drawTaperedLimb(ctx, 22, -44, 30, -37, 3.2, 2.2, darkCol, outline);
+    drawTaperedLimb(ctx, 30, -37, 36, -39, 2.1, 1.4, baseCol, outline);
+
+    // الرأس والخطم
+    ctx.save();
+    ctx.translate(46, -71);
+    ctx.rotate(Math.sin(stride) * 0.06);
+    ctx.beginPath();
+    ctx.moveTo(-6, -4);
+    ctx.quadraticCurveTo(6, -10, 21, -4);
+    ctx.quadraticCurveTo(24, 0, 20, 4);
+    ctx.lineTo(3, 6);
+    ctx.quadraticCurveTo(-5, 5, -6, -4);
+    ctx.closePath();
+    ctx.fillStyle = baseCol;
+    ctx.fill();
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // خط الفم وفتحة الأنف
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(4, 3.2);
+    ctx.lineTo(19, 1.2);
+    ctx.stroke();
+    ctx.fillStyle = outline;
+    ctx.beginPath();
+    ctx.arc(17.5, -2.2, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // العين
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.arc(5.5, -2.6, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(6.1, -2.6, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(5.2, -3.5, 0.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+
+    // 4. الرجل القريبة
+    drawDigitigradeLeg(0, baseCol, false);
+
+    ctx.restore();
+  }
+
+  function drawHumanSilhouette(ctx, screenX, groundScreenY, heightPx) {
+    ctx.save();
+    ctx.translate(screenX, groundScreenY);
+    const s = heightPx / 175;
+    ctx.scale(s, s);
+
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+    ctx.lineWidth = 1.8 / s;
+
+    ctx.beginPath();
+    ctx.arc(0, -161, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-16, -142);
+    ctx.lineTo(16, -142);
+    ctx.lineTo(21, -88);
+    ctx.lineTo(14, -88);
+    ctx.lineTo(11, -124);
+    ctx.lineTo(11, -78);
+    ctx.lineTo(13, 0);
+    ctx.lineTo(4, 0);
+    ctx.lineTo(0, -66);
+    ctx.lineTo(-4, 0);
+    ctx.lineTo(-13, 0);
+    ctx.lineTo(-11, -78);
+    ctx.lineTo(-11, -124);
+    ctx.lineTo(-14, -88);
+    ctx.lineTo(-21, -88);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = '700 11px Cairo, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('إنسان (1.75م)', screenX, groundScreenY - heightPx - 9);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 6. بناء الواجهة
+  // =========================================================================
+  const mainGrid = document.getElementById('mainGrid');
+  const selectorBar = document.getElementById('selectorBar');
+  const controlsBar = document.getElementById('controlsBar');
+  const infoPanel = document.getElementById('infoPanel');
+  const stageNote = document.getElementById('stageNote');
+  const canvasBox = document.getElementById('canvasBox');
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+
+  document.getElementById('creatureCount').textContent = `${CREATURES.length} كائنات`;
+
+  function getActiveCreature() {
+    return CREATURES.find(c => c.id === state.mode) || null;
+  }
+
+  function syncCanvasSize() {
+    const rect = canvasBox.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.max(1, Math.round(rect.width * dpr));
+    const targetH = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { w: rect.width, h: rect.height };
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => syncCanvasSize()).observe(canvasBox);
+  }
+  window.addEventListener('resize', syncCanvasSize);
+
+  function selectMode(newMode) {
+    state.mode = newMode;
+    state.reactTimer = 0;
+    state.hunt.strike = null;
+    if (newMode !== 'park') {
+      const nc = getActiveCreature();
+      state.motionId = newMode === 'quetzal' ? 'walk' : (nc.motions[2]?.id || 'walk');
+      if (newMode === 'quetzal') {
+        state.qFlight.phase = 'ground';
+        state.qFlight.flightMode = 0;
+        state.qFlight.altitudeY = 0;
+        state.qFlight.wingSpread = 0;
+        state.qFlight.bodyPitchExtra = 0;
+        state.qFlight.airBrake = 0;
+      }
+      spawnPreyForCurrentCreature();
+    }
+    renderUI();
+    requestAnimationFrame(syncCanvasSize);
+  }
+
+  function renderUI() {
+    const isPark = state.mode === 'park';
+    mainGrid.classList.toggle('park-layout', isPark);
+    infoPanel.classList.toggle('hidden', isPark);
+
+    selectorBar.innerHTML = `
+      <button class="creature-tab ${isPark ? 'active' : ''}" data-id="park">
+        <span class="name">الحديقة الكاملة</span>
+        <span class="sub">كل الكائنات معاً</span>
+      </button>
+      ${CREATURES.map(item => `
+        <button class="creature-tab ${item.id === state.mode ? 'active' : ''}" data-id="${item.id}">
+          <span class="name">${item.name}</span>
+          <span class="sub">${item.en}</span>
+        </button>
+      `).join('')}
+    `;
+
+    selectorBar.querySelectorAll('.creature-tab').forEach(btn => {
+      btn.onclick = () => selectMode(btn.dataset.id);
+    });
+
+    if (isPark) {
+      stageNote.textContent = 'اضغط على أي كائن لفتح صفحته';
+      controlsBar.innerHTML = `
+        <div class="control-row">
+          <span class="control-label">المقاس</span>
+          <div class="btn-group">
+            <button class="btn ${state.parkScaleMode === 'balanced' ? 'active' : ''}" id="scaleBalBtn">متناسق</button>
+            <button class="btn ${state.parkScaleMode === 'real' ? 'active' : ''}" id="scaleRealBtn">الحجم الحقيقي + إنسان</button>
+          </div>
+          <button class="btn ${state.parkQuetzalFly ? 'active' : ''}" id="parkFlyBtn">
+            ${state.parkQuetzalFly ? 'هبوط كويتزالكوتلس' : 'تحليق كويتزالكوتلس'}
+          </button>
+        </div>
+      `;
+      document.getElementById('scaleBalBtn').onclick = () => { state.parkScaleMode = 'balanced'; renderUI(); };
+      document.getElementById('scaleRealBtn').onclick = () => { state.parkScaleMode = 'real'; renderUI(); };
+      document.getElementById('parkFlyBtn').onclick = () => { state.parkQuetzalFly = !state.parkQuetzalFly; renderUI(); };
+      return;
+    }
+
+    const c = getActiveCreature();
+    stageNote.textContent = isHuntActive()
+      ? `اضغط على ${c.preyName} للصيد • اسحب أو مرّر للعدسة`
+      : 'مرّر الماوس أو اسحب بصباعك لعدسة الأشعة';
+
+    controlsBar.innerHTML = `
+      <div class="control-row">
+        <span class="control-label">الحركة</span>
+        <div class="btn-group" id="motionButtons">
+          ${c.motions.map(m => `
+            <button class="btn ${m.id === state.motionId ? (m.label === 'مطاردة' ? 'hunt-active' : 'active') : ''}" data-motion="${m.id}">
+              ${m.label}
+            </button>
+          `).join('')}
+        </div>
+        <button class="btn btn-warm" id="reactBtn">${c.reactLabel}</button>
+      </div>
+
+      <div class="control-row">
+        <span class="control-label">العرض</span>
+        <div class="btn-group" id="viewButtons">
+          <button class="btn ${state.viewMode === 'lens' ? 'active' : ''}" data-view="lens">عدسة أشعة</button>
+          <button class="btn ${state.viewMode === 'full' ? 'active' : ''}" data-view="full">طبيعي</button>
+          <button class="btn ${state.viewMode === 'muscles' ? 'active' : ''}" data-view="muscles">عضلات</button>
+          <button class="btn ${state.viewMode === 'xray' ? 'active' : ''}" data-view="xray">هيكل</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span class="control-label">الطبقات</span>
+        <div class="slider-wrap">
+          <span>هيكل</span>
+          <input type="range" id="anatomySlider" min="0" max="100" value="${Math.round(state.sliderVal * 100)}" />
+          <span>كامل</span>
+        </div>
+      </div>
+    `;
+
+    controlsBar.querySelectorAll('#motionButtons .btn').forEach(btn => {
+      btn.onclick = () => {
+        const m = btn.dataset.motion;
+        if (state.mode === 'quetzal') requestQuetzalMotion(m);
+        else state.motionId = m;
+        spawnPreyForCurrentCreature();
+        renderUI();
+      };
+    });
+
+    document.getElementById('reactBtn').onclick = () => triggerCreatureReaction();
+
+    controlsBar.querySelectorAll('#viewButtons .btn').forEach(btn => {
+      btn.onclick = () => {
+        state.viewMode = btn.dataset.view;
+        if (state.viewMode === 'full' || state.viewMode === 'lens') state.sliderVal = 1.0;
+        if (state.viewMode === 'muscles') state.sliderVal = 0.5;
+        if (state.viewMode === 'xray') state.sliderVal = 0.0;
+        renderUI();
+      };
+    });
+
+    document.getElementById('anatomySlider').oninput = (e) => {
+      state.sliderVal = e.target.value / 100;
+      state.viewMode = 'custom';
+      controlsBar.querySelectorAll('#viewButtons .btn').forEach(b => b.classList.remove('active'));
+    };
+
+    infoPanel.innerHTML = `
+      <div class="info-title">
+        <h2>${c.name}</h2>
+        <div class="riddle">${c.riddle}</div>
+      </div>
+      <div class="stats-grid">
+        ${c.stats.map(s => `
+          <div class="stat-card">
+            <div class="k">${s.k}</div>
+            <div class="v">${s.v}</div>
+          </div>
+        `).join('')}
+      </div>
+      <ul class="facts">
+        ${c.facts.map(f => `<li>${f}</li>`).join('')}
+      </ul>
+      <a class="yt-btn" href="${c.youtubeUrl}" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+        شاهد الحلقة على يوتيوب
+      </a>
+    `;
+  }
+
+  function triggerCreatureReaction() {
+    state.reactTimer = 1.35;
+    if (state.mode === 'trex') {
+      state.shakeTimer = 0.24;
+      state.shakeMag = 8;
+    }
+  }
+
+  // =========================================================================
+  // 7. تفاعل الماوس واللمس (فصل ذكي بين السحب والضغطة على الموبايل)
+  // =========================================================================
+  let lastViewTransform = { w: 1, h: 1, groundScreenY: 1, zoom: 1, focusX: 520, worldGroundY: 1314 };
+  let parkHitboxes = [];
+
+  function getPointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const p = getPointerPos(e);
+    state.pointer.x = p.x;
+    state.pointer.y = p.y;
+    state.pointer.downX = p.x;
+    state.pointer.downY = p.y;
+    state.pointer.isDown = true;
+    state.pointer.moved = false;
+    state.pointer.type = e.pointerType || 'mouse';
+    state.pointer.active = true;
+    if (canvas.setPointerCapture) {
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const p = getPointerPos(e);
+    state.pointer.x = p.x;
+    state.pointer.y = p.y;
+    state.pointer.type = e.pointerType || 'mouse';
+    state.pointer.active = true;
+
+    if (state.pointer.isDown) {
+      if (Math.hypot(p.x - state.pointer.downX, p.y - state.pointer.downY) > 12) {
+        state.pointer.moved = true;
+      }
+    }
+
+    if (state.mode === 'park') {
+      const hit = parkHitboxes.find(b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+      state.parkHoverId = hit ? hit.id : null;
+      canvas.style.cursor = hit ? 'pointer' : 'default';
+    } else {
+      canvas.style.cursor = state.viewMode === 'lens' ? 'crosshair' : 'pointer';
+    }
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    const p = getPointerPos(e);
+    const wasTap = !state.pointer.moved;
+    state.pointer.isDown = false;
+    if (state.pointer.type !== 'mouse') {
+      state.pointer.active = false;
+    }
+
+    if (!wasTap) return;
+
+    if (state.mode === 'park') {
+      const hit = parkHitboxes.find(b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+      if (hit) selectMode(hit.id);
+      return;
+    }
+
+    if (isHuntActive() && state.hunt.preyList.length > 0 && !state.hunt.strike) {
+      const vt = lastViewTransform;
+      const worldX = vt.focusX + (p.x - vt.w * 0.5) / vt.zoom;
+      const worldY = vt.worldGroundY + (p.y - vt.groundScreenY) / vt.zoom;
+
+      let closest = null;
+      let bestDist = Infinity;
+      for (const prey of state.hunt.preyList) {
+        if (!prey.alive) continue;
+        const px = vt.focusX + prey.offsetX;
+        const py = vt.worldGroundY - (prey.kind === 'miniDino' ? 50 : 95);
+        const radius = prey.kind === 'miniDino' ? 115 : 155;
+        const d = Math.hypot(worldX - px, worldY - py);
+        if (d < radius && d < bestDist) {
+          bestDist = d;
+          closest = prey;
+        }
+      }
+      if (closest) {
+        startStrike(closest);
+        return;
+      }
+    }
+
+    triggerCreatureReaction();
+  });
+
+  canvas.addEventListener('pointercancel', () => {
+    state.pointer.isDown = false;
+    state.pointer.active = false;
+  });
+
+  canvas.addEventListener('pointerleave', () => {
+    if (!state.pointer.isDown) state.pointer.active = false;
+    state.parkHoverId = null;
+  });
+
+  // =========================================================================
+  // 8. تحديث ورسم الكائنات
+  // =========================================================================
+  function getAnatomyLevels(forceXray) {
+    if (forceXray) return { skin: 0, muscle: 0, organs: 1, ribAlpha: 0.40 };
+    if (state.viewMode === 'lens' || state.viewMode === 'full') return { skin: 1, muscle: 1, organs: 1, ribAlpha: 1 };
+    if (state.viewMode === 'muscles') return { skin: 0, muscle: 1, organs: 1, ribAlpha: 0.85 };
+    if (state.viewMode === 'xray') return { skin: 0, muscle: 0, organs: 1, ribAlpha: 0.42 };
+    const v = state.sliderVal;
+    return {
+      skin: clamp((v - 0.5) * 2, 0, 1),
+      muscle: clamp(v * 2, 0, 1),
+      organs: 1,
+      ribAlpha: 0.42 + 0.58 * v
+    };
+  }
+
+  function updateQuetzalFlightPhysics(dt, t) {
+    const qf = state.qFlight;
+    if (qf.phase === 'ground') {
+      qf.flightMode = 0;
+      qf.altitudeY = 0;
+      qf.wingSpread = lerp(qf.wingSpread, 0, dt * 6);
+      qf.wingFingerExtend = lerp(qf.wingFingerExtend, 0.35, dt * 6);
+      qf.bodyPitchExtra = lerp(qf.bodyPitchExtra, 0, dt * 6);
+      qf.airBrake = 0;
+      qf.bipedAttempt = 0;
+      qf.flapAmp = 0;
+    } else if (qf.phase === 'taking_off') {
+      qf.t += dt / 1.85;
+      const p = clamp(qf.t, 0, 1);
+      if (p < 0.24) {
+        const k = p / 0.24;
+        qf.bodyPitchExtra = lerp(0, 0.24, easeOutCubic(k));
+        qf.altitudeY = lerp(0, 24, Math.sin(k * Math.PI * 0.5));
+        qf.wingSpread = lerp(0, 0.28, k);
+        qf.wingFingerExtend = lerp(0.35, 0.65, k);
+        qf.flightMode = 0;
+        qf.bipedAttempt = 0;
+      } else if (p < 0.56) {
+        const k = (p - 0.24) / 0.32;
+        if (k < 0.14) triggerDust(540, 1315, 2);
+        qf.bipedAttempt = Math.sin(k * Math.PI) * 0.45;
+        qf.bodyPitchExtra = lerp(0.24, -0.22, easeOutCubic(k));
+        qf.altitudeY = lerp(24, -135, easeOutCubic(k));
+        qf.wingSpread = lerp(0.28, 1.0, easeOutCubic(k));
+        qf.wingFingerExtend = lerp(0.65, 1.0, easeOutCubic(k));
+        qf.flightMode = easeInOutCubic(k);
+        qf.flapPhase += dt * 9.5;
+        qf.flapAmp = 1.15;
+      } else {
+        const k = (p - 0.56) / 0.44;
+        qf.bipedAttempt = 0;
+        qf.bodyPitchExtra = lerp(-0.22, 0, easeInOutCubic(k));
+        qf.altitudeY = lerp(-135, -240, easeInOutCubic(k));
+        qf.wingSpread = 1.0;
+        qf.wingFingerExtend = 1.0;
+        qf.flightMode = 1.0;
+        qf.flapPhase += dt * lerp(8.0, 3.2, k);
+        qf.flapAmp = lerp(1.1, 0.85, k);
+      }
+      if (qf.t >= 1) {
+        qf.phase = 'flying';
+        qf.t = 0;
+      }
+    } else if (qf.phase === 'flying') {
+      qf.flightMode = 1;
+      qf.wingSpread = 1;
+      qf.wingFingerExtend = 1;
+      qf.bodyPitchExtra = Math.sin(t * 1.4) * 0.05;
+      qf.altitudeY = -240 + Math.sin(t * 2.0) * 30;
+      qf.airBrake = 0;
+      qf.flapPhase += dt * 3.1;
+      qf.flapAmp = 0.82;
+    } else if (qf.phase === 'landing') {
+      qf.t += dt / 1.55;
+      const p = clamp(qf.t, 0, 1);
+      qf.airBrake = Math.sin(p * Math.PI) * 0.9;
+      qf.bodyPitchExtra = -Math.sin(p * Math.PI) * 0.28;
+      qf.altitudeY = lerp(-240, 0, easeInOutCubic(p));
+      qf.flightMode = 1 - easeInOutCubic(clamp((p - 0.35) / 0.65, 0, 1));
+      qf.wingSpread = lerp(1.0, 0.05, easeInOutCubic(clamp((p - 0.45) / 0.55, 0, 1)));
+      qf.wingFingerExtend = lerp(1.0, 0.35, easeInOutCubic(clamp((p - 0.55) / 0.45, 0, 1)));
+      qf.flapPhase += dt * 6.5;
+      qf.flapAmp = (1 - p) * 0.95;
+      if (qf.t >= 1) {
+        qf.phase = 'ground';
+        qf.t = 0;
+        triggerDust(540, 1315, 10);
+      }
+    }
+  }
+
+  function updateHunt(dt, focusX) {
+    for (const prey of state.hunt.preyList) {
+      if (!prey.alive) {
+        prey.respawnT -= dt;
+        if (prey.respawnT <= 0) {
+          prey.alive = true;
+          prey.offsetX = prey.baseOffsetX + 260;
+        }
+      } else if (!state.hunt.strike || state.hunt.strike.targetId !== prey.id) {
+        const targetX = prey.baseOffsetX + Math.sin(elapsed * 1.9 + prey.phase) * 30;
+        prey.offsetX = lerp(prey.offsetX, targetX, dt * 2.4);
+      }
+    }
+
+    const st = state.hunt.strike;
+    if (!st) return;
+
+    st.t += dt;
+    const p = clamp(st.t / st.duration, 0, 1);
+    const prey = state.hunt.preyList.find(x => x.id === st.targetId);
+
+    if (st.type === 'lion' && prey) {
+      if (p < 0.42) {
+        prey.offsetX = lerp(st.startOffsetX, 150, easeOutCubic(p / 0.42));
+      } else if (!st.hit) {
+        st.hit = true;
+        state.shakeTimer = 0.24;
+        state.shakeMag = 7;
+        triggerDust(focusX + 150, 1314, 14);
+      }
+      if (p >= 0.85 && prey.alive) {
+        prey.alive = false;
+        prey.respawnT = 1.6;
+      }
+    } else if (st.type === 'trex' && prey) {
+      if (p < 0.42) {
+        prey.offsetX = lerp(st.startOffsetX, 225, easeOutCubic(p / 0.42));
+      } else if (!st.hit) {
+        st.hit = true;
+        state.shakeTimer = 0.34;
+        state.shakeMag = 12;
+        triggerDust(focusX + 215, 1312, 16);
+      }
+      if (p >= 0.82 && prey.alive) {
+        prey.alive = false;
+        prey.respawnT = 1.8;
+      }
+    } else if (st.type === 'quetzal' && prey) {
+      if (p < 0.22) {
+        prey.offsetX = lerp(st.startOffsetX, 235, easeOutCubic(p / 0.22));
+      } else if (!st.snapped) {
+        st.snapped = true;
+        triggerDust(focusX + 235, 1315, 8);
+      }
+      if (p >= 0.92 && prey.alive) {
+        prey.alive = false;
+        prey.respawnT = 2.0;
+      }
+    }
+
+    if (p >= 1) state.hunt.strike = null;
+  }
+
+  function drawSingleCreature(id, t, reactAmt, forceXray, customMotion = null) {
+    const a = getAnatomyLevels(forceXray);
+    const { idle } = modules;
+    const blink = idle.computeBlink(t);
+    const breath = Math.sin(t * 2.2) * 0.5 + 0.5;
+    const motion = customMotion || state.motionId;
+    const st = (state.mode === id) ? state.hunt.strike : null;
+
+    if (id === 'lion') {
+      const hunting = (motion === 'gallop');
+      const pulse = 0.5 + 0.5 * Math.sin(t * (hunting ? 13.5 : 7.0));
+      const track = tracks.lion[motion] || tracks.lion.walk;
+      const loco = track.sample(t % TRACK_DUR);
+
+      let strikeLeap = 0, strikeCrouch = 0, strikeJaw = 0, strikeClaws = 0;
+      if (st && st.type === 'lion') {
+        const p = clamp(st.t / st.duration, 0, 1);
+        if (p < 0.22) strikeCrouch = (p / 0.22) * 0.35;
+        else if (p < 0.55) {
+          const k = (p - 0.22) / 0.33;
+          strikeLeap = -Math.sin(k * Math.PI) * 85;
+          strikeJaw = 0.85;
+          strikeClaws = 1.0;
+        } else {
+          strikeJaw = Math.max(0, 1 - (p - 0.55) / 0.45) * 0.5;
+          strikeClaws = Math.max(0, 1 - (p - 0.55) / 0.45);
+        }
+      }
+
+      const opts = {
+        x: loco.worldX,
+        y: modules.lionLoco.LION_BASE_Y,
+        scale: modules.lionLoco.LION_SCALE,
+        facing: 1,
+        lockedFeet: strikeLeap < -10 ? null : loco.feet,
+        crouch: loco.crouch + reactAmt * 0.14 + strikeCrouch,
+        gallop: loco.gallop,
+        gallopPhase: loco.gallopPhase,
+        spineArch: loco.spineArch + (strikeLeap < -10 ? 0.22 : 0),
+        boundY: loco.boundY + strikeLeap,
+        headPitch: -reactAmt * 0.18 + (strikeLeap < -10 ? 0.12 : 0),
+        jawOpen: clamp(0.08 + reactAmt * 0.78 + strikeJaw, 0, 1),
+        tailPhase: t * (hunting ? 5.2 : 2.8),
+        breath,
+        clawsOut: Math.max(reactAmt, strikeClaws),
+        blink,
+        earTwitch: idle.computeEarTwitch(t),
+        maneWind: idle.computeManeWind(t, 1 + loco.speed / 280),
+        ribAlpha: a.ribAlpha,
+        showOrgans: a.organs,
+        hasHeart: 1,
+        heartPulse: pulse,
+        heartHighlight: (forceXray || a.skin < 0.2) ? (hunting ? 1.0 : 0.82) : 0,
+        heat: hunting ? state.lionHeat : 0,
+        hasEye: true,
+        muscleReveal: a.muscle,
+        hasPads: 1,
+        hasSheaths: 1,
+        eyeGlow: Math.max(reactAmt * 0.9, strikeClaws * 0.8),
+        larynxGlow: reactAmt * 0.9,
+        furReveal: a.skin
+      };
+
+      const pts = modules.lionRig.getLionStage4Points(opts);
+      if (!forceXray && pts?.pawContacts) {
+        modules.lionRig.drawPawShadowsStage4(ctx, pts.pawContacts, opts.scale);
+        if (hunting && idle.drawPawDirtBurst) {
+          try { idle.drawPawDirtBurst(ctx, pts.pawContacts, t, 0.85); } catch (_) {}
+        }
+      }
+      modules.lionRig.drawLionStage4(ctx, opts);
+      return { focusX: loco.worldX, speed: loco.speed, pts };
+    }
+
+    if (id === 'trex') {
+      const track = tracks.trex[motion] || tracks.trex.walk;
+      const loco = track.sample(t % TRACK_DUR);
+      const pulse = 0.5 + 0.5 * Math.sin(t * 7.5);
+
+      let strikePitch = 0, strikeJaw = 0, strikeShock = 0;
+      if (st && st.type === 'trex') {
+        const p = clamp(st.t / st.duration, 0, 1);
+        if (p < 0.36) {
+          const k = easeOutCubic(p / 0.36);
+          strikePitch = k * 0.26;
+          strikeJaw = k * 0.95;
+        } else if (p < 0.56) {
+          const k = (p - 0.36) / 0.20;
+          strikePitch = 0.26 - k * 0.08;
+          strikeJaw = lerp(0.95, 0.05, easeOutCubic(k));
+          strikeShock = (1 - k) * 0.7;
+        } else {
+          const k = (p - 0.56) / 0.44;
+          strikePitch = lerp(0.18, 0, easeInOutCubic(k));
+          strikeJaw = 0.05;
+        }
+      }
+
+      const opts = {
+        x: loco.worldX,
+        y: modules.trexLoco.TREX_BASE_Y,
+        scale: modules.trexLoco.TREX_SCALE,
+        facing: 1,
+        t,
+        lockedFeet: loco.feet,
+        hipBobY: loco.hipBobY,
+        torsoPitch: loco.torsoPitch + reactAmt * 0.1 + strikePitch,
+        tailPitch: loco.tailPitch,
+        tailWave: loco.tailWave,
+        headStabilize: loco.headStabilize,
+        footstrikeShock: loco.footstrikeShock + reactAmt * 0.25 + strikeShock,
+        jawOpen: clamp(0.12 + reactAmt * 0.78 + strikeJaw, 0, 1),
+        armFlex: Math.max(reactAmt * 0.6, strikePitch * 2),
+        eyeWiden: Math.max(reactAmt * 0.7, strikeJaw * 0.8),
+        blink,
+        skullReveal: 1,
+        armsReveal: 1,
+        tailReveal: 1,
+        ribAlpha: a.ribAlpha,
+        showEye: 1,
+        sensePulse: forceXray ? pulse : Math.max(reactAmt, strikeJaw),
+        organsProgress: a.organs,
+        organHeartP: a.organs,
+        organLungP: a.organs,
+        organGutP: a.organs,
+        muscleProgress: a.muscle,
+        skinProgress: a.skin
+      };
+      const pts = modules.trexRig.getTrexPoints(opts);
+      if (!forceXray && pts?.footContacts) {
+        modules.trexRig.drawBipedFootShadows(ctx, pts.footContacts, opts.scale);
+      }
+      modules.trexRig.drawTrex(ctx, opts);
+      return { focusX: loco.worldX, speed: loco.speed, pts };
+    }
+
+    // Quetzalcoatlus
+    const qf = (state.mode === 'quetzal') ? state.qFlight : {
+      phase: state.parkQuetzalFly ? 'flying' : 'ground',
+      flightMode: state.parkQuetzalFly ? 1 : 0,
+      altitudeY: state.parkQuetzalFly ? -270 + Math.sin(t * 1.9) * 24 : 0,
+      wingSpread: state.parkQuetzalFly ? 1 : 0,
+      wingFingerExtend: state.parkQuetzalFly ? 1 : 0.35,
+      bodyPitchExtra: 0,
+      airBrake: 0,
+      bipedAttempt: 0,
+      flapPhase: t * 3.1,
+      flapAmp: state.parkQuetzalFly ? 0.85 : 0
+    };
+
+    const grounded = qf.flightMode < 0.08;
+    const track = tracks.quetzal[motion === 'walk' ? 'walk' : 'idle'] || tracks.quetzal.idle;
+    const loco = grounded ? track.sample(t % TRACK_DUR) : { worldX: 540, speed: 340, hipBobY: 0, feet: null };
+
+    let strikeNeck = 0, strikeHead = 0, strikeJaw = 0, bolusProg = 0, holdingPrey = false;
+    if (st && st.type === 'quetzal') {
+      const p = clamp(st.t / st.duration, 0, 1);
+      if (p < 0.22) {
+        const k = easeOutCubic(p / 0.22);
+        strikeNeck = k * 0.62;
+        strikeHead = k * 0.25;
+        strikeJaw = k * 0.88;
+      } else if (p < 0.48) {
+        const k = easeInOutCubic((p - 0.22) / 0.26);
+        strikeNeck = lerp(0.62, -0.34, k);
+        strikeHead = lerp(0.25, -0.30, k);
+        strikeJaw = lerp(0.18, 0.38, k);
+        holdingPrey = true;
+      } else if (p < 0.86) {
+        const k = (p - 0.48) / 0.38;
+        strikeNeck = lerp(-0.34, -0.18, k);
+        strikeHead = lerp(-0.30, -0.15, k);
+        strikeJaw = Math.max(0, 0.32 * (1 - k * 2));
+        bolusProg = easeInOutCubic(k);
+      } else {
+        const k = (p - 0.86) / 0.14;
+        strikeNeck = lerp(-0.18, 0, k);
+        strikeHead = lerp(-0.15, 0, k);
+      }
+    }
+
+    const opts = {
+      x: loco.worldX,
+      y: modules.quetzalLoco.QUETZAL_BASE_Y,
+      scale: modules.quetzalLoco.QUETZAL_SCALE,
+      facing: 1,
+      altitudeY: qf.altitudeY,
+      bankAngle: qf.flightMode * Math.sin(t * 1.4) * 0.11,
+      t,
+      lockedFeet: grounded ? loco.feet : null,
+      hipBobY: grounded ? loco.hipBobY : 0,
+      flightMode: qf.flightMode,
+      airBrake: qf.airBrake,
+      bodyPitchExtra: qf.bodyPitchExtra,
+      wingSpread: Math.max(qf.wingSpread, reactAmt * 0.82),
+      wingFingerExtend: Math.max(qf.wingFingerExtend, 0.35 + reactAmt * 0.65),
+      flapPhase: qf.flightMode > 0.05 ? qf.flapPhase : t * 5.2,
+      flapAmp: Math.max(qf.flapAmp, reactAmt * 0.72),
+      bipedAttempt: qf.bipedAttempt,
+      neckPitch: (qf.flightMode * 0.1) - reactAmt * 0.15 + strikeNeck,
+      headIdlePitch: strikeHead,
+      breathPhase: t * 2.0,
+      jawOpen: clamp(reactAmt * 0.72 + strikeJaw, 0, 1),
+      blink,
+      eyeWiden: Math.max(reactAmt * 0.6, holdingPrey ? 0.5 : 0),
+      bolusProg,
+      neckReveal: 1,
+      skullReveal: 1,
+      showEye: 1,
+      organsProgress: a.organs,
+      organAirSacP: a.organs,
+      muscleProgress: a.muscle,
+      membraneReveal: Math.max(a.muscle, a.skin),
+      skinProgress: a.skin
+    };
+
+    const pts = modules.quetzalRig.getQuetzalPoints(opts);
+    modules.quetzalRig.drawQuetzal(ctx, opts);
+
+    if (holdingPrey && !forceXray && pts) {
+      const targetPrey = state.hunt.preyList.find(x => x.id === st.targetId);
+      const anchor = pts.jawClamp || pts.beakTip || { x: loco.worldX + 200, y: 980 };
+      drawMiniDino(ctx, anchor.x, anchor.y + 26, t, targetPrey?.phase || 0, (targetPrey?.scale || 0.95) * 0.86, targetPrey?.palette, true);
+    }
+
+    return { focusX: loco.worldX, speed: loco.speed, pts };
+  }
+
+  // =========================================================================
+  // 9. الخلفية + الحديقة الكاملة + الحلقة الرئيسية
+  // =========================================================================
+  function drawBackdrop(w, h, theme, groundScreenY, scrollX, isXrayBg) {
+    if (isXrayBg) {
+      ctx.fillStyle = '#04121f';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      return;
+    }
+
+    const grad = ctx.createLinearGradient(0, 0, 0, groundScreenY);
+    grad.addColorStop(0, theme.skyTop);
+    grad.addColorStop(1, theme.skyBot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(0, groundScreenY);
+    for (let x = 0; x <= w + 60; x += 60) {
+      const hill = Math.sin((x + scrollX * 0.08) * 0.0055) * 24 + Math.cos((x + scrollX * 0.04) * 0.011) * 12;
+      ctx.lineTo(x, groundScreenY - 30 - hill);
+    }
+    ctx.lineTo(w, groundScreenY);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = theme.ground;
+    ctx.fillRect(0, groundScreenY, w, h - groundScreenY);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, groundScreenY);
+    ctx.lineTo(w, groundScreenY);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+    const spacing = 115;
+    const offset = ((scrollX * 0.45) % spacing + spacing) % spacing;
+    for (let x = -offset; x < w + spacing; x += spacing) {
+      ctx.fillRect(x, groundScreenY + 14, 34, 3);
+      ctx.fillRect(x + 50, groundScreenY + 32, 18, 2);
+    }
+  }
+
+  function renderParkScene(w, h, t) {
+    const parkTheme = { skyTop: '#081529', skyBot: '#1c3247', ground: '#1a241f' };
+    const groundScreenY = h * 0.84;
+    drawBackdrop(w, h, parkTheme, groundScreenY, t * 20, false);
+
+    const isReal = state.parkScaleMode === 'real';
+    const isNarrow = w < 620;
+
+    // حساب المقياس بشكل متجاوب مع العرض والارتفاع معاً لضمان بقاء الجميع داخل الكادر
+    const pxPerMeter = Math.min((h * 0.64) / 5.3, w / (isNarrow ? 10.6 : 12.2));
+
+    if (isReal) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+      ctx.fillStyle = 'rgba(148,163,184,0.7)';
+      ctx.font = '700 11px Cairo, sans-serif';
+      ctx.textAlign = 'right';
+      for (let m = 1; m <= 5; m++) {
+        const y = groundScreenY - m * pxPerMeter;
+        if (y < 36) continue;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+        ctx.fillText(`${m} م`, w - 10, y - 4);
+      }
+      ctx.restore();
+    }
+
+    const baseZoom = Math.min(w / 1450, h / 740);
+    const trexZoom = isReal ? (3.9 * pxPerMeter) / 560 : baseZoom * 0.66;
+    const lionZoom = isReal ? (1.28 * pxPerMeter) / 360 : baseZoom * 0.60;
+    const quetzalZoom = isReal ? (4.9 * pxPerMeter) / 560 : baseZoom * 0.62;
+
+    const trexScreenX = isReal ? w * 0.25 : w * 0.23;
+    const humanScreenX = w * 0.48;
+    const lionScreenX = isReal ? w * 0.61 : w * 0.53;
+    const quetzalScreenX = state.parkQuetzalFly
+      ? w * 0.52 + Math.sin(t * 0.7) * (w * 0.20)
+      : (isReal ? w * 0.83 : w * 0.81);
+
+    // 1. التيريكس
+    ctx.save();
+    ctx.translate(trexScreenX, groundScreenY);
+    ctx.scale(trexZoom, trexZoom);
+    const trexLoco = tracks.trex.idle.sample(t % TRACK_DUR);
+    ctx.translate(-trexLoco.worldX, -1312.32);
+    try { drawSingleCreature('trex', t, state.parkHoverId === 'trex' ? 0.35 : 0, false, 'idle'); } catch (_) {}
+    ctx.restore();
+
+    // 2. الإنسان في وضع الحجم الحقيقي
+    if (isReal) {
+      drawHumanSilhouette(ctx, humanScreenX, groundScreenY, 1.75 * pxPerMeter);
+    }
+
+    // 3. الأسد
+    ctx.save();
+    ctx.translate(lionScreenX, groundScreenY);
+    ctx.scale(lionZoom, lionZoom);
+    const lionLoco = tracks.lion.idle.sample(t % TRACK_DUR);
+    ctx.translate(-lionLoco.worldX, -1313.52);
+    try { drawSingleCreature('lion', t, state.parkHoverId === 'lion' ? 0.35 : 0, false, 'idle'); } catch (_) {}
+    ctx.restore();
+
+    // 4. كويتزالكوتلس (متجه لليسار داخل الكادر بالكامل)
+    ctx.save();
+    ctx.translate(quetzalScreenX, groundScreenY);
+    const qScaleX = state.parkQuetzalFly ? quetzalZoom * 0.74 : -quetzalZoom;
+    const qScaleY = state.parkQuetzalFly ? quetzalZoom * 0.74 : quetzalZoom;
+    ctx.scale(qScaleX, qScaleY);
+    const qLoco = tracks.quetzal.idle.sample(t % TRACK_DUR);
+    ctx.translate(-qLoco.worldX, -1315);
+    try { drawSingleCreature('quetzal', t, state.parkHoverId === 'quetzal' ? 0.35 : 0, false, 'idle'); } catch (_) {}
+    ctx.restore();
+
+    // مناطق الضغط النسبية (متجاوبة مع الموبايل والكمبيوتر)
+    const tW = 540 * trexZoom, tH = 560 * trexZoom;
+    const lW = 420 * lionZoom, lH = 380 * lionZoom;
+    const qW = 360 * quetzalZoom, qH = 560 * quetzalZoom;
+
+    parkHitboxes = [
+      { id: 'trex', name: 'التيريكس', x: trexScreenX - tW * 0.52, y: groundScreenY - tH, w: tW, h: tH, cx: trexScreenX, ty: groundScreenY - tH - 12 },
+      { id: 'lion', name: 'الأسد', x: lionScreenX - lW * 0.5, y: groundScreenY - lH, w: lW, h: lH, cx: lionScreenX, ty: groundScreenY - lH - 12 },
+      {
+        id: 'quetzal',
+        name: 'كويتزالكوتلس',
+        x: quetzalScreenX - qW * 0.5,
+        y: state.parkQuetzalFly ? Math.max(40, groundScreenY - qH * 1.15) : groundScreenY - qH,
+        w: qW,
+        h: qH,
+        cx: quetzalScreenX,
+        ty: state.parkQuetzalFly ? 54 : groundScreenY - qH - 12
+      }
+    ];
+
+    for (const box of parkHitboxes) {
+      const hovered = state.parkHoverId === box.id;
+      ctx.save();
+      ctx.font = hovered ? '800 12.5px Cairo, sans-serif' : '700 11.5px Cairo, sans-serif';
+      const tw = ctx.measureText(box.name).width + 20;
+      const py = clamp(box.ty, 46, groundScreenY - 26);
+      const px = clamp(box.cx, tw * 0.5 + 8, w - tw * 0.5 - 8);
+      ctx.fillStyle = hovered ? 'rgba(56, 189, 248, 0.92)' : 'rgba(7, 11, 20, 0.72)';
+      ctx.strokeStyle = hovered ? '#fff' : 'rgba(148, 163, 184, 0.28)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(px - tw / 2, py - 13, tw, 26, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = hovered ? '#061322' : '#e2e8f0';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(box.name, px, py);
+      ctx.restore();
+    }
+  }
+
+  function drawPreyLayer(focusX, worldGroundY, t) {
+    if (!isHuntActive()) return;
+    const st = state.hunt.strike;
+
+    for (const prey of state.hunt.preyList) {
+      if (!prey.alive) continue;
+      if (st && st.type === 'quetzal' && st.targetId === prey.id && st.t / st.duration >= 0.22) continue;
+
+      const px = focusX + prey.offsetX;
+      let caughtAmt = 0;
+      if (st && st.targetId === prey.id && (st.type === 'lion' || st.type === 'trex')) {
+        const p = st.t / st.duration;
+        if (p > 0.40) caughtAmt = clamp((p - 0.40) / 0.45, 0, 1);
+      }
+
+      // هالة خفيفة جداً تحت الفريسة لتوضيح قابليتها للضغط بدون إزعاج بصري
+      if (!st) {
+        ctx.save();
+        const r = (prey.kind === 'miniDino' ? 38 : 66) + Math.sin(t * 4 + prey.phase) * 3;
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(px, worldGroundY - 2, r, r * 0.22, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (prey.kind === 'gazelle') drawGazelle(ctx, px, worldGroundY, t, true, caughtAmt);
+      else if (prey.kind === 'horned') drawHornedDino(ctx, px, worldGroundY, t, true, caughtAmt);
+      else if (prey.kind === 'miniDino') drawMiniDino(ctx, px, worldGroundY, t, prey.phase, prey.scale, prey.palette, false);
+    }
+  }
+
+  let lastTime = performance.now();
+  let elapsed = 0;
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    elapsed += dt;
+
+    if (state.reactTimer > 0) state.reactTimer = Math.max(0, state.reactTimer - dt);
+    if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+
+    const { w, h } = syncCanvasSize();
+
+    if (state.mode === 'park') {
+      renderParkScene(w, h, elapsed);
+      requestAnimationFrame(frame);
+      return;
+    }
+
+    if (state.mode === 'quetzal') updateQuetzalFlightPhysics(dt, elapsed);
+
+    const lionChasing = state.mode === 'lion' && state.motionId === 'gallop';
+    state.lionHeat = lerp(state.lionHeat, lionChasing ? 0.92 : 0, dt * 1.4);
+
+    const reactAmt = state.reactTimer > 0 ? Math.sin(Math.min(1, state.reactTimer / 1.35) * Math.PI) : 0;
+    const c = getActiveCreature();
+    const worldGroundY = 1314;
+    const groundScreenY = h * 0.82;
+
+    let zoomFactor = 0.86;
+    if (state.mode === 'quetzal') {
+      zoomFactor = lerp(0.75, 0.56, state.qFlight.flightMode);
+    } else if (isHuntActive()) {
+      zoomFactor = 0.72;
+    }
+    const zoom = Math.min(w / 1120, h / 860) * zoomFactor;
+
+    let focusX = 520, speed = 0;
+    if (state.mode === 'lion') {
+      const s = (tracks.lion[state.motionId] || tracks.lion.walk).sample(elapsed % TRACK_DUR);
+      focusX = s.worldX; speed = s.speed;
+    } else if (state.mode === 'trex') {
+      const s = (tracks.trex[state.motionId] || tracks.trex.walk).sample(elapsed % TRACK_DUR);
+      focusX = s.worldX; speed = s.speed;
+    } else {
+      const grounded = state.qFlight.flightMode < 0.08;
+      if (grounded) {
+        const s = (tracks.quetzal[state.motionId === 'walk' ? 'walk' : 'idle'] || tracks.quetzal.idle).sample(elapsed % TRACK_DUR);
+        focusX = s.worldX; speed = s.speed;
+      } else {
+        focusX = 540; speed = 340;
+      }
+    }
+
+    const camShiftX = isHuntActive() ? 160 : 0;
+    const camFocusX = focusX + camShiftX;
+
+    state.scrollX += speed * dt;
+    updateHunt(dt, focusX);
+
+    let shakeX = 0, shakeY = 0;
+    if (state.shakeTimer > 0) {
+      const m = state.shakeMag * (state.shakeTimer / 0.35);
+      shakeX = (Math.random() - 0.5) * m;
+      shakeY = (Math.random() - 0.5) * m;
+    }
+
+    lastViewTransform = { w, h, groundScreenY, zoom, focusX: camFocusX, worldGroundY };
+
+    // المشهد الأساسي
+    drawBackdrop(w, h, c.theme, groundScreenY + shakeY, state.scrollX, state.viewMode === 'xray');
+
+    ctx.save();
+    ctx.translate(w * 0.5 + shakeX, groundScreenY + shakeY);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-camFocusX, -worldGroundY);
+
+    drawPreyLayer(focusX, worldGroundY, elapsed);
+    try { drawSingleCreature(state.mode, elapsed, reactAmt, false); } catch (e) { console.error(e); }
+
+    for (let i = state.dustPuffs.length - 1; i >= 0; i--) {
+      const d = state.dustPuffs[i];
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.vy += 180 * dt;
+      d.r += 22 * dt;
+      d.life -= dt;
+      if (d.life <= 0) { state.dustPuffs.splice(i, 1); continue; }
+      ctx.fillStyle = `rgba(215, 190, 155, ${(d.life / d.maxLife) * 0.42})`;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+
+    // عدسة الأشعة
+    const showLens = state.viewMode === 'lens' && state.pointer.active;
+    if (showLens) {
+      const radius = clamp(Math.min(w, h) * 0.22, 62, 130);
+      const mx = state.pointer.x;
+      const my = state.pointer.y;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(mx, my, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      drawBackdrop(w, h, c.theme, groundScreenY + shakeY, state.scrollX, true);
+
+      ctx.save();
+      ctx.translate(w * 0.5 + shakeX, groundScreenY + shakeY);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-camFocusX, -worldGroundY);
+      try { drawSingleCreature(state.mode, elapsed, reactAmt, true); } catch (_) {}
+      ctx.restore();
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(mx, my, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = 'rgba(56, 189, 248, 0.7)';
+      ctx.shadowBlur = 12;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  renderUI();
+  syncCanvasSize();
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>
